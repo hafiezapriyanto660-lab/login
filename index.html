@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistem Login Mahasiswa</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    *{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(135deg,#e0f2ff,#fefeff);
+    }
+    .box{
+      background:#ffffff;
+      width:380px;
+      padding:30px;
+      border-radius:14px;
+      box-shadow:0 10px 25px rgba(0,0,0,.1);
+      animation:fade .4s ease;
+    }
+    @keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+    h2{text-align:center;color:#007bff;margin-bottom:20px}
+
+    label{font-size:13px;color:#555}
+    input,button{
+      width:100%;
+      padding:11px;
+      margin-top:6px;
+      margin-bottom:14px;
+      border-radius:8px;
+      border:1px solid #ccc;
+      font-size:14px
+    }
+    input:focus{outline:none;border-color:#007bff}
+
+    button{
+      background:#007bff;
+      color:#fff;
+      border:none;
+      font-weight:bold;
+      cursor:pointer;
+      transition:.2s
+    }
+    button:hover{background:#0056b3}
+
+    .link{text-align:center;font-size:14px}
+    .link a{color:#007bff;text-decoration:none}
+
+    .hidden{display:none}
+
+    .avatar{
+      width:110px;
+      height:110px;
+      border-radius:50%;
+      object-fit:cover;
+      margin:10px auto 20px;
+      display:block;
+      border:4px solid #007bff22
+    }
+
+    .profile p{margin:8px 0;font-size:14px}
+    .profile b{color:#007bff}
+  </style>
+</head>
+<body>
+
+<div class="box" id="loginBox">
+  <h2>Login</h2>
+  <label>Username</label>
+  <input id="loginUser" placeholder="Masukkan username">
+
+  <label>Password</label>
+  <input type="password" id="loginPass" placeholder="Masukkan password">
+
+  <button onclick="login()">Masuk</button>
+
+  <div class="link">
+    <a href="#" onclick="showRegister()">Belum punya akun?</a> | 
+    <a href="#" onclick="showForgot()">Lupa password</a>
+  </div>
+</div>
+
+<div class="box hidden" id="registerBox">
+  <h2>Daftar Akun</h2>
+
+  <label>Username</label>
+  <input id="regUser">
+
+  <label>Password</label>
+  <input type="password" id="regPass">
+
+  <label>Nama Lengkap</label>
+  <input id="regNama">
+
+  <label>NIM</label>
+  <input id="regNim">
+
+  <label>Program Studi</label>
+  <input id="regProdi">
+
+  <label>Konsentrasi</label>
+  <input id="regKons">
+
+  <label>Foto</label>
+  <input type="file" id="regFoto" accept="image/*">
+
+  <button onclick="register()">Daftar</button>
+  <div class="link"><a href="#" onclick="showLogin()">Kembali ke login</a></div>
+</div>
+
+<div class="box hidden" id="forgotBox">
+  <h2>Reset Password</h2>
+  <label>Username</label>
+  <input id="fpUser">
+
+  <label>Password Baru</label>
+  <input type="password" id="fpNewPass">
+
+  <button onclick="resetPass()">Ubah Password</button>
+  <div class="link"><a href="#" onclick="showLogin()">Kembali ke login</a></div>
+</div>
+
+<div class="box hidden profile" id="dashboard">
+  <h2>Dashboard</h2>
+  <img class="avatar" id="dashFoto">
+  <p><b>Username:</b> <span id="dUser"></span></p>
+  <p><b>Nama:</b> <span id="dNama"></span></p>
+  <p><b>NIM:</b> <span id="dNim"></span></p>
+  <p><b>Prodi:</b> <span id="dProdi"></span></p>
+  <p><b>Konsentrasi:</b> <span id="dKons"></span></p>
+  <button onclick="logout()">Logout</button>
+</div>
+
+<script>
+function hideAll(){document.querySelectorAll('.box').forEach(b=>b.classList.add('hidden'))}
+function showLogin(){hideAll();loginBox.classList.remove('hidden')}
+function showRegister(){hideAll();registerBox.classList.remove('hidden')}
+function showForgot(){hideAll();forgotBox.classList.remove('hidden')}
+
+function register(){
+  const file=regFoto.files[0];
+  if(!file) return alert('Foto wajib diupload');
+  const reader=new FileReader();
+  reader.onload=()=>{
+    localStorage.setItem(regUser.value,JSON.stringify({
+      user:regUser.value,
+      pass:regPass.value,
+      nama:regNama.value,
+      nim:regNim.value,
+      prodi:regProdi.value,
+      kons:regKons.value,
+      foto:reader.result
+    }));
+    alert('Pendaftaran berhasil');showLogin();
+  };
+  reader.readAsDataURL(file);
+}
+
+function login(){
+  const data=JSON.parse(localStorage.getItem(loginUser.value));
+  if(!data||data.pass!==loginPass.value) return alert('Login gagal');
+  hideAll();dashboard.classList.remove('hidden');
+  dUser.textContent=data.user;
+  dNama.textContent=data.nama;
+  dNim.textContent=data.nim;
+  dProdi.textContent=data.prodi;
+  dKons.textContent=data.kons;
+  dashFoto.src=data.foto;
+}
+
+function resetPass(){
+  const data=JSON.parse(localStorage.getItem(fpUser.value));
+  if(!data) return alert('User tidak ditemukan');
+  data.pass=fpNewPass.value;
+  localStorage.setItem(fpUser.value,JSON.stringify(data));
+  alert('Password berhasil diubah');showLogin();
+}
+
+function logout(){location.reload()}
+</script>
+</body>
+</html>
